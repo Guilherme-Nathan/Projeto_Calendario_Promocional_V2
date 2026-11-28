@@ -2,8 +2,11 @@ import { useEffect, useMemo, useState, useCallback } from 'react';
 import { CANAIS, CSV_PATHS } from './config/calendarioConfig';
 import { carregarCSVComFallback } from './utils/csv';
 import { calcularDadosCanal } from './engine/calendarioEngine';
+import { exportarCalendarioPorUF } from './utils/exportarCalendarioUF';
+import { exportarSolicitacaoClube } from './utils/exportarSolicitacaoClube';
 import FiltrosCalendario from './components/FiltrosCalendario';
 import TabelaCanal from './components/TabelaCanal';
+import BotaoDownload from './components/BotaoDownload';
 
 export default function App() {
   const [bases, setBases] = useState({
@@ -15,6 +18,14 @@ export default function App() {
   const [ufSelecionada, setUfSelecionada] = useState('');
   const [unidadeSelecionada, setUnidadeSelecionada] = useState('');
   const [carregando, setCarregando] = useState(true);
+  const [temaEscuro, setTemaEscuro] = useState(() => {
+    return localStorage.getItem('calendario_tema_escuro') === 'true';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', temaEscuro ? 'dark' : 'light');
+    localStorage.setItem('calendario_tema_escuro', String(temaEscuro));
+  }, [temaEscuro]);
 
   const carregarBases = useCallback(async () => {
     setCarregando(true);
@@ -85,6 +96,8 @@ export default function App() {
         unidadeSelecionada={unidadeSelecionada}
         onChangeUnidade={setUnidadeSelecionada}
         onSync={carregarBases}
+        temaEscuro={temaEscuro}
+        onToggleTema={() => setTemaEscuro((prev) => !prev)}
       />
 
       <main>
@@ -97,6 +110,30 @@ export default function App() {
               Exibindo calendário promocional dinâmico com assortments e regras regionais.
             </span>
           </div>
+
+          <BotaoDownload
+            desabilitado={!ufSelecionada || !unidadeSelecionada}
+            onExportarCalendarioUF={() =>
+              exportarCalendarioPorUF({
+                ufSelecionada,
+                unidades: bases.unidades,
+                cardapio: bases.cardapio,
+                regrasUnificadas: bases.regras,
+                precosBase: bases.precosBase,
+              })
+            }
+            onGerarSolicitacaoClube={({ mes, canalReferenciaNome }) =>
+              exportarSolicitacaoClube({
+                ufSelecionada,
+                unidadeSelecionada,
+                mes,
+                canalReferenciaNome,
+                cardapio: bases.cardapio,
+                regrasUnificadas: bases.regras,
+                precosBase: bases.precosBase,
+              })
+            }
+          />
         </div>
 
         <div
