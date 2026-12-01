@@ -48,9 +48,18 @@ export default function BotaoDownload({
     return () => document.removeEventListener('mousedown', handleClickFora);
   }, []);
 
+  const handleAlternarMenu = () => {
+    setAberto((prev) => {
+      const proximo = !prev;
+      if (!proximo) setExpandirClube(false);
+      return proximo;
+    });
+  };
+
   const handleBaixarCalendario = async () => {
     await onExportarCalendarioUF();
     setAberto(false);
+    setExpandirClube(false);
   };
 
   const handleConfirmarSolicitacao = async () => {
@@ -67,6 +76,7 @@ export default function BotaoDownload({
       });
     }
     setAberto(false);
+    setExpandirClube(false);
   };
 
   return (
@@ -75,22 +85,21 @@ export default function BotaoDownload({
         type="button"
         className="btn-download"
         disabled={desabilitado}
-        onClick={() => setAberto((prev) => !prev)}
+        onClick={handleAlternarMenu}
       >
-        <i className="fa-solid fa-download" /> Baixar{' '}
-        <i className={`fa-solid ${aberto ? 'fa-chevron-up' : 'fa-chevron-down'}`} />
+        <i className="fa-solid fa-download" /> Baixar
       </button>
 
       {aberto && (
-        <div className="download-dropdown">
+        <div className="download-dropdown" role="menu">
           <div className="download-option-row">
-            <span className="download-option-title">Calendário Excel</span>
+            <span className="download-option-title">Calendário em Excel</span>
             <button
               type="button"
               className="btn-download-mini"
               onClick={handleBaixarCalendario}
             >
-              Baixar
+              <i className="fa-solid fa-download" /> Baixar
             </button>
           </div>
 
@@ -100,11 +109,14 @@ export default function BotaoDownload({
             <button
               type="button"
               className="download-option-expand"
+              aria-expanded={expandirClube}
               onClick={() => setExpandirClube((prev) => !prev)}
             >
               <span>Solicitação Clube de Promoções</span>
               <i
-                className={`fa-solid ${expandirClube ? 'fa-chevron-up' : 'fa-chevron-down'}`}
+                className={`fa-solid ${
+                  expandirClube ? 'fa-chevron-up' : 'fa-chevron-down'
+                } download-arrow-icon`}
               />
             </button>
 
